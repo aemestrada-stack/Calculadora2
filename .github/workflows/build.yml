@@ -27,6 +27,14 @@ jobs:
           python -m pip install --upgrade pip
           pip install buildozer "cython<3" setuptools
 
+      - name: Prepare Android SDK (stable build-tools)
+        run: |
+          # Primer intento: solo descarga el SDK; se espera que falle por build-tools beta
+          buildozer -v android debug || true
+          SDK=$HOME/.buildozer/android/platform/android-sdk
+          set +o pipefail
+          yes | $SDK/tools/bin/sdkmanager --sdk_root=$SDK "build-tools;34.0.0" "platform-tools" "platforms;android-33" || true
+
       - name: Build APK
         run: buildozer -v android debug
 
